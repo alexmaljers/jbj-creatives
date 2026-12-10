@@ -72,7 +72,7 @@ input[type=password]{font:16px Inter,sans-serif;color:var(--ink);background:var(
 <section id="login" class="login">
   <div class="brand">Jupe by Jackie</div>
   <h1>Creatives december</h1>
-  <p class="mute">Een vrolijk overzicht van de advertenties van deze maand. Vul het wachtwoord in om te kijken.</p>
+  <p class="mute">Resultaten van de Meta-advertenties per creative. Voer het wachtwoord in.</p>
   <form id="form">
     <input type="password" id="pw" placeholder="Wachtwoord" autocomplete="current-password" aria-label="Wachtwoord" required>
     <label class="chk"><input type="checkbox" id="rem"> Onthoud op dit apparaat</label>
@@ -96,14 +96,14 @@ input[type=password]{font:16px Inter,sans-serif;color:var(--ink);background:var(
     <div class="seg" role="group" aria-label="Actief" id="fAct"><button data-v="1" aria-pressed="true">Nu actief</button><button data-v="0" aria-pressed="false">Alles</button></div>
     <div class="seg" role="group" aria-label="Soort" id="fSeg"><button data-v="Women" aria-pressed="false">Women</button><button data-v="Ties" aria-pressed="false">Ties</button><button data-v="" aria-pressed="true">Alles</button></div>
   </div>
-  <div class="legend">Toppers en “verdient zich terug” werken; “veelbelovend” verdient meer tijd; de rest is nog te vroeg of vraagt aandacht. Tik op een kaart voor meer.</div>
+  <div class="legend">Winnaar en Rendabel verdienen hun kosten terug. Veelbelovend: goede signalen, nog niet rendabel. Nog te vroeg: te weinig uitgegeven om te beoordelen. Klik op een creative voor details en advies.</div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden>Geen creatives met deze selectie.</div>
   <footer><span>Cijfers uit Meta Ads. Alleen-lezen overzicht.</span><button class="link" id="out">Uitloggen</button></footer>
 </main>
 </div>
 <script>
-const PRIV = {"v":1,"kdf":{"name":"PBKDF2","hash":"SHA-256","iterations":600000},"cipher":"AES-256-GCM","salt":"z9eddv19zXr9ml2FgJd90w==","iv":"DyHbs4c5crR8VOMr","ct":"l0RWM5tXgiM5sBzc5TqLlGzfE3ZQ7C6UCZ09SLnt5QD+Tb2ZmAswDelWxbRlXyvepabqPNU1vljTpDqh+tFWngiqIFsqmGWgDKOAFFfwNeC755AJiIkAgzGYZIpondp4yigpYpnyoMlsbpI7UJAIouMMF6pMuD9hLMjWtB7HeaPy0g8jn+zuJXYmIFvCnCPiyyhXWfZ/Fr/osg=="};
+const PRIV = {"v":1,"kdf":{"name":"PBKDF2","hash":"SHA-256","iterations":600000},"cipher":"AES-256-GCM","salt":"Ek/gC9LIZrZuE2mXJJSWfw==","iv":"AsQbNke8Tg0n0Iu3","ct":"93gzqCC2vw+qwJxUC5FLMM6tWCTN6lD7j795vkP37wEbRaPCtrihnwlYSGTv3Qq5fZWxI1y+59mw2ZbgbiABJ3H1c73XMhNmSRUI/PQ/fsZ6Wb0QE31wDl7o5RDu+o/7RuMTfUosP2xRe4BwEOgACQDOyAm4GAcxhgw+m9ivTy9DL5p2zSiCOo0dkch+6OtHyTZELCTLXhI57w=="};
 const LS = 'jbj-key';
 const $ = (id) => document.getElementById(id);
 const subtle = crypto.subtle;
@@ -115,10 +115,10 @@ const lsSet = (v) => { try { localStorage.setItem(LS, v); } catch {} };
 const lsDel = () => { try { localStorage.removeItem(LS); } catch {} };
 
 const STATUS = {
-  'Winnaar': ['Topper', 'good'], 'Rendabel': ['Verdient zich terug', 'good'],
-  'Belofte: variatie testen': ['Veelbelovend', 'blue'], 'Te weinig data': ['Nog te vroeg om te zeggen', 'mute'],
-  'Klikt, maar koopt niet': ['Wordt aangeklikt, verkoopt nog niet', 'warn'], 'Stopt de scroll niet': ['Valt nog niet op', 'warn'],
-  'Verlieslatend': ['Kost meer dan het oplevert', 'red'], 'Stop: geen interesse': ['Weinig interesse', 'red'],
+  'Winnaar': ['Winnaar', 'good'], 'Rendabel': ['Rendabel', 'good'],
+  'Belofte: variatie testen': ['Veelbelovend', 'blue'], 'Te weinig data': ['Nog te vroeg', 'mute'],
+  'Klikt, maar koopt niet': ['Klikt, verkoopt niet', 'warn'], 'Stopt de scroll niet': ['Weinig aandacht', 'warn'],
+  'Verlieslatend': ['Verlieslatend', 'red'], 'Stop: geen interesse': ['Weinig interesse', 'red'],
 };
 const MAANDEN = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const dag = (iso) => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return { d, m: MAANDEN[m - 1], y }; };
@@ -179,7 +179,7 @@ function render() {
       <div class="nums"><div><b>${money.format(c.spend)}</b><span>uitgegeven</span></div><div><b>${c.pur}</b><span>aankopen</span></div><div><b>${roasTxt(c.roas)}</b><span>ROAS</span></div></div>
       <span class="st v-${col}">${esc(label)}</span></div></button>
       <div class="more" id="m${i}" hidden>${adv ? `<p>${esc(adv)}</p>` : ''}<dl>
-      <dt>Klikken-percentage (CTR)</dt><dd>${pct(c.ctr)}</dd>
+      <dt>Klikratio (CTR)</dt><dd>${pct(c.ctr)}</dd>
       <dt>Toevoegingen aan winkelmand</dt><dd>${c.atc}</dd>
       ${c.pur > 0 ? `<dt>Kosten per aankoop</dt><dd>${money2.format(c.spend / c.pur)}</dd>` : ''}
       <dt>Opbrengst</dt><dd>${money.format(c.rev)}</dd></dl></div></article>`;
@@ -217,8 +217,8 @@ function show(data) {
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
   let jwk;
-  try { jwk = await unlockKey($('pw').value); }
-  catch { $('err').textContent = 'Dat wachtwoord klopt niet helemaal. Probeer het nog eens.'; $('go').disabled = false; return; }
+  try { jwk = await unlockKey($('pw').value.trim()); }
+  catch { $('err').textContent = 'Onjuist wachtwoord.'; $('go').disabled = false; return; }
   try {
     const data = await loadData(jwk);
     if ($('rem').checked) lsSet(JSON.stringify(jwk));
