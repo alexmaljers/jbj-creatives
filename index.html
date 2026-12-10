@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Jupe by Jackie · Creatives</title>
+<title>Creatives – Jupe by Jackie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#fbfaf8;--card:#fff;--ink:#1d1b1a;--mute:#6b6560;--rule:#e6e1db;--panel:#f3eee8;--red:#c8201a;--good:#1d7a46;--blue:#2e6f8e;--warn:#a86400;--ph:#ece6df}
@@ -14,12 +14,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
 h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0}
 h1{font-size:clamp(28px,5vw,42px)}
-.brand{color:var(--red);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.brand{color:var(--red);font-weight:600;font-size:15px;margin-bottom:6px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .mute{color:var(--mute)}.small{font-size:13px}
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
 .seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--card)}
-.seg button{border:0;background:none;color:var(--ink);font:500 14px Inter,sans-serif;padding:9px 16px;cursor:pointer;min-height:40px}
+.seg button{border:0;background:none;color:var(--ink);font:500 14px Inter,sans-serif;padding:9px 16px;cursor:pointer;min-height:44px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline-offset:-3px}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 6px}
 @media(min-width:760px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fig{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px 16px}
@@ -27,8 +29,9 @@ h1{font-size:clamp(28px,5vw,42px)}
 .fig span{font-size:13px;color:var(--mute)}
 .note{background:var(--panel);border-radius:14px;padding:16px 18px;margin:18px 0;white-space:pre-line}
 .note h2{font-size:20px;margin-bottom:6px}
+.note>div{max-width:72ch}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 8px}
-.legend{font-size:13px;color:var(--mute);margin:6px 0 16px}
+.legend{font-size:13px;color:var(--mute);margin:6px 0 16px;max-width:90ch}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:start}
 .card{background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
 .card>button{all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box}
@@ -37,32 +40,41 @@ h1{font-size:clamp(28px,5vw,42px)}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .th.vid img{width:96px;height:96px;object-fit:cover;border-radius:10px}
 .th .play{position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
-.ph{color:var(--mute);font-size:13px;text-align:center;padding:10px}
-.body{padding:12px 14px 14px}
-.nm{font:600 17px/1.25 "Source Serif 4",Georgia,serif;overflow-wrap:anywhere}
+.th.none{aspect-ratio:auto;min-height:44px;justify-content:flex-start}
+.ph{color:var(--mute);font-size:13px;padding:10px 14px}
+.body{display:block;padding:12px 14px 14px}
+.nm{display:block;font:600 17px/1.25 "Source Serif 4",Georgia,serif;overflow-wrap:anywhere}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:12px;color:var(--mute)}
 .tag{border:1px solid var(--rule);border-radius:999px;padding:1px 9px}
 .tag.on{color:var(--good);border-color:var(--good)}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
-.nums div b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.nums div span{font-size:12px;color:var(--mute)}
+.nums{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0}
+.nums>span{flex:1 1 0;min-width:fit-content}
+.nums b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nums .lbl{display:block;font-size:12px;color:var(--mute)}
 .st{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor}
 .v-good{color:var(--good)}.v-blue{color:var(--blue)}.v-warn{color:var(--warn)}.v-red{color:var(--red)}.v-mute{color:var(--mute)}
 .more{border-top:1px solid var(--rule);padding:12px 14px 14px;font-size:14px;background:var(--panel)}
 .more p{margin:0 0 10px;white-space:pre-line}
 .more dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
 .more dt{color:var(--mute)}.more dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.chev{float:right;color:var(--mute);font-size:12px;margin-top:6px}
+.chev{float:right;color:var(--mute);font-size:12px;margin-top:6px;transition:transform .2s ease}
+.card>button[aria-expanded=true] .chev{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
 .empty{padding:30px 0;color:var(--mute)}
-footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--rule);font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between}
+.empty p{margin:0 0 6px}
+footer{margin-top:36px;padding-top:6px;border-top:1px solid var(--rule);font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:space-between}
 a,.link{color:var(--mute);cursor:pointer;text-decoration:underline;background:none;border:0;font:inherit;padding:0}
+footer .link{min-height:44px;padding:0 2px}
+.empty .link{color:var(--ink);min-height:44px}
 /* login */
 .login{max-width:380px;margin:12vh auto 0}
 .login form{margin-top:22px;display:grid;gap:12px}
+.login label[for=pw]{font-size:14px;font-weight:500;margin-bottom:-6px}
 input[type=password]{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;width:100%}
 .btn{font:600 15px Inter,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:10px;padding:12px 18px;cursor:pointer;min-height:44px}
-.btn:disabled{opacity:.5}
-.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.btn:disabled{opacity:.6;cursor:progress}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
 .err{color:var(--red);font-size:14px;min-height:1.4em}
 [hidden]{display:none!important}
 </style>
@@ -72,34 +84,35 @@ input[type=password]{font:16px Inter,sans-serif;color:var(--ink);background:var(
 <section id="login" class="login">
   <div class="brand">Jupe by Jackie</div>
   <h1>Creatives december</h1>
-  <p class="mute">Resultaten van de Meta-advertenties per creative. Voer het wachtwoord in.</p>
+  <p class="mute">Resultaten van de Meta-advertenties per creative.</p>
   <form id="form">
-    <input type="password" id="pw" placeholder="Wachtwoord" autocomplete="current-password" aria-label="Wachtwoord" required>
+    <label for="pw">Wachtwoord</label>
+    <input type="password" id="pw" autocomplete="current-password" required aria-describedby="err">
     <label class="chk"><input type="checkbox" id="rem"> Onthoud op dit apparaat</label>
-    <button class="btn" id="go" type="submit">Bekijken</button>
+    <button class="btn" id="go" type="submit">Overzicht openen</button>
     <div class="err" id="err" role="alert"></div>
   </form>
 </section>
 <main id="app" hidden>
   <div class="top">
     <div>
-      <div class="brand">Jupe by Jackie · Creatives december</div>
+      <div class="brand">Jupe by Jackie</div>
       <h1 id="period"></h1>
       <div class="small mute" id="upd"></div>
     </div>
-    <div class="seg" role="group" aria-label="Account"><button data-a="USA" aria-pressed="true">USA · $</button><button data-a="EU" aria-pressed="false">Europa · €</button></div>
+    <div class="seg" role="group" aria-label="Account"><button data-a="USA" aria-pressed="true">USA ($)</button><button data-a="EU" aria-pressed="false">Europa (€)</button></div>
   </div>
   <div class="figs" id="figs"></div>
   <div class="small mute" id="basis">Omzet volgens Meta (7 dagen na klik / 1 dag na bekijken)</div>
   <div class="note" id="note" hidden><h2>Wat valt op</h2><div id="noteText"></div></div>
   <div class="filters">
-    <div class="seg" role="group" aria-label="Actief" id="fAct"><button data-v="1" aria-pressed="true">Nu actief</button><button data-v="0" aria-pressed="false">Alles</button></div>
-    <div class="seg" role="group" aria-label="Soort" id="fSeg"><button data-v="Women" aria-pressed="false">Women</button><button data-v="Ties" aria-pressed="false">Ties</button><button data-v="" aria-pressed="true">Alles</button></div>
+    <div class="seg" role="group" aria-label="Status" id="fAct"><button data-v="1" aria-pressed="true">Nu actief</button><button data-v="0" aria-pressed="false">Alle creatives</button></div>
+    <div class="seg" role="group" aria-label="Categorie" id="fSeg"><button data-v="Women" aria-pressed="false">Women</button><button data-v="Ties" aria-pressed="false">Ties</button><button data-v="" aria-pressed="true">Beide</button></div>
   </div>
-  <div class="legend">Winnaar en Rendabel verdienen hun kosten terug. Veelbelovend: goede signalen, nog niet rendabel. Nog te vroeg: te weinig uitgegeven om te beoordelen. Klik op een creative voor details en advies.</div>
+  <div class="legend">Winnaar en Rendabel verdienen hun kosten terug. Veelbelovend: goede signalen, nog niet rendabel. Nog te vroeg: te weinig uitgegeven om te beoordelen. Open een creative voor details en advies.</div>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>Geen creatives met deze selectie.</div>
-  <footer><span>Cijfers uit Meta Ads. Alleen-lezen overzicht.</span><button class="link" id="out">Uitloggen</button></footer>
+  <div class="empty" id="empty" hidden><p id="emptyText"></p><button class="link" id="reset" type="button">Alle creatives tonen</button></div>
+  <footer><span>Cijfers uit Meta Ads.</span><button class="link" id="out" type="button">Uitloggen</button></footer>
 </main>
 </div>
 <script>
@@ -150,34 +163,37 @@ async function loadData(privJwk) {
 }
 
 let DATA, acct = 'USA', fAct = '1', fSeg = '';
-const nf = (cur, dec) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: cur, maximumFractionDigits: dec });
+const nf = (cur, dec) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: dec });
 const roasTxt = (v) => v == null ? '–' : v.toFixed(2).replace('.', ',') + '×';
 const pct = (v) => v == null ? '–' : v.toFixed(1).replace('.', ',') + '%';
 
 function render() {
   const A = DATA[acct], cur = A.cur, money = nf(cur, 0), money2 = nf(cur, 2);
-  $('period').textContent = periode(A.since, A.until);
+  $('period').textContent = 'Creatives, ' + periode(A.since, A.until);
   const u = dag(A.updated); $('upd').textContent = `Laatst bijgewerkt: ${u.d} ${u.m} ${u.y}`;
   const t = A.totals, unit = cur === 'USD' ? 'dollar' : 'euro';
   $('figs').innerHTML = [
     ['Uitgegeven', money.format(t.spend)], ['Aankopen', t.pur],
     ['Opbrengst', money.format(t.rev)], ['ROAS', roasTxt(t.roas)],
-  ].map(([l, v], i) => `<div class="fig"><b>${esc(v)}</b><span>${l}${i === 3 ? ` · opbrengst per uitgegeven ${unit}` : ''}</span></div>`).join('');
+  ].map(([l, v], i) => `<div class="fig"><b>${esc(v)}</b><span>${l}${i === 3 ? `, opbrengst per uitgegeven ${unit}` : ''}</span></div>`).join('');
   $('note').hidden = !A.summary; $('noteText').textContent = A.summary || '';
   const items = A.items.filter((c) => (fAct !== '1' || c.active) && (!fSeg || (fSeg === 'Ties' ? c.seg !== 'Women' : c.seg === 'Women')));
   $('empty').hidden = items.length > 0;
+  if (!items.length) $('emptyText').textContent = `Geen ${fAct === '1' ? 'actieve ' : ''}${fSeg ? fSeg + '-' : ''}creatives in ${acct === 'USA' ? 'de VS' : 'Europa'} in deze periode.`;
+  $('reset').hidden = fAct !== '1' && !fSeg;
   $('grid').innerHTML = items.map((c, i) => {
     const [label, col] = STATUS[c.verdict] || [c.verdict, 'mute'];
-    const th = c.thumb && /^https:\/\//.test(c.thumb.url)
+    const hasImg = !!(c.thumb && /^https:\/\//.test(c.thumb.url));
+    const th = hasImg
       ? `<img src="${esc(c.thumb.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fmt="${esc(c.fmt)}">${c.thumb.video ? '<span class="play" aria-hidden="true">▶</span>' : ''}`
-      : `<span class="ph">${esc(c.fmt)}</span>`;
+      : `<span class="ph">${esc(c.fmt)}, geen afbeelding</span>`;
     const adv = A.advice[c.k];
     return `<article class="card"><button type="button" aria-expanded="false" aria-controls="m${i}">
-      <div class="th${c.thumb && c.thumb.video ? ' vid' : ''}">${th}</div>
-      <div class="body"><span class="chev">▾</span><div class="nm">${esc(c.name)}</div>
-      <div class="tags"><span class="tag${c.active ? ' on' : ''}">${c.active ? 'actief' : 'gestopt'}</span><span class="tag">${esc(c.seg === 'Women' ? 'Women' : 'Ties')}</span><span class="tag">${esc(c.offer)}</span></div>
-      <div class="nums"><div><b>${money.format(c.spend)}</b><span>uitgegeven</span></div><div><b>${c.pur}</b><span>aankopen</span></div><div><b>${roasTxt(c.roas)}</b><span>ROAS</span></div></div>
-      <span class="st v-${col}">${esc(label)}</span></div></button>
+      <span class="th${hasImg ? (c.thumb.video ? ' vid' : '') : ' none'}">${th}</span>
+      <span class="body"><span class="chev" aria-hidden="true">▾</span><span class="nm">${esc(c.name)}</span>
+      <span class="tags"><span class="tag${c.active ? ' on' : ''}">${c.active ? 'actief' : 'gestopt'}</span><span class="tag">${esc(c.seg === 'Women' ? 'Women' : 'Ties')}</span><span class="tag">${esc(c.offer)}</span></span>
+      <span class="nums"><span><b>${money.format(c.spend)}</b><span class="lbl">uitgegeven</span></span><span><b>${c.pur}</b><span class="lbl">aankopen</span></span><span><b>${roasTxt(c.roas)}</b><span class="lbl">ROAS</span></span></span>
+      <span class="st v-${col}">${esc(label)}</span></span></button>
       <div class="more" id="m${i}" hidden>${adv ? `<p>${esc(adv)}</p>` : ''}<dl>
       <dt>Klikratio (CTR)</dt><dd>${pct(c.ctr)}</dd>
       <dt>Toevoegingen aan winkelmand</dt><dd>${c.atc}</dd>
@@ -193,8 +209,8 @@ const wire = () => {
   });
   $('grid').addEventListener('error', (e) => {
     const im = e.target; if (im.tagName !== 'IMG') return;
-    const th = im.parentElement; th.classList.remove('vid');
-    th.innerHTML = `<span class="ph">${esc(im.dataset.fmt || 'Creative')}</span>`;
+    const th = im.parentElement; th.classList.remove('vid'); th.classList.add('none');
+    th.innerHTML = `<span class="ph">${esc(im.dataset.fmt || 'Creative')}, geen afbeelding</span>`;
   }, true);
   const seg = (id, fn) => $(id).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -210,24 +226,35 @@ const wire = () => {
     render();
   });
   $('out').addEventListener('click', () => { lsDel(); location.reload(); });
+  $('reset').addEventListener('click', () => {
+    fAct = '0'; fSeg = '';
+    $('fAct').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === '0'));
+    $('fSeg').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === ''));
+    render();
+  });
 };
 function show(data) {
   DATA = data; $('login').hidden = true; $('app').hidden = false; wire(); render();
 }
+const busy = (on) => {
+  $('go').disabled = on; $('go').textContent = on ? 'Openen…' : 'Overzicht openen';
+  if (on) $('form').setAttribute('aria-busy', 'true'); else $('form').removeAttribute('aria-busy');
+};
 $('form').addEventListener('submit', async (e) => {
-  e.preventDefault(); $('err').textContent = ''; $('go').disabled = true;
+  e.preventDefault(); $('err').textContent = ''; busy(true);
   let jwk;
   try { jwk = await unlockKey($('pw').value.trim()); }
-  catch { $('err').textContent = 'Onjuist wachtwoord.'; $('go').disabled = false; return; }
+  catch { $('err').textContent = 'Dit wachtwoord klopt niet. Controleer het en probeer het opnieuw.'; busy(false); $('pw').focus(); return; }
   try {
     const data = await loadData(jwk);
     if ($('rem').checked) lsSet(JSON.stringify(jwk));
     show(data);
-  } catch { $('err').textContent = 'De cijfers konden nu niet worden geladen. Probeer het zo nog eens.'; $('go').disabled = false; }
+  } catch { $('err').textContent = 'De cijfers konden niet worden geladen. Controleer de internetverbinding en probeer het opnieuw.'; busy(false); }
 });
 (async () => {
   const saved = lsGet(); if (!saved) return;
-  try { show(await loadData(JSON.parse(saved))); } catch { lsDel(); }
+  busy(true);
+  try { show(await loadData(JSON.parse(saved))); } catch { lsDel(); busy(false); }
 })();
 </script>
 </body>
