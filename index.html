@@ -131,9 +131,11 @@ const lsGet = () => { try { return localStorage.getItem(LS); } catch { return nu
 const lsSet = (v) => { try { localStorage.setItem(LS, v); } catch {} };
 const lsDel = () => { try { localStorage.removeItem(LS); } catch {} };
 
-// Advies volgens de drie drempels (scripts/build_snapshot.py, met uitgaven sinds de start)
-const ACT = { 'Pauzeren': 'red', 'Twijfel': 'warn', 'Laten lopen': 'blue', 'Winnaar': 'good', 'Te vroeg': 'mute', 'Gestopt': 'mute' };
-const ORDER = ['Pauzeren', 'Twijfel', 'Laten lopen', 'Winnaar', 'Te vroeg', 'Gestopt'];
+// Advies volgens de twee toetsen (THR in scripts/build_snapshot.py, met uitgaven sinds de start)
+const ACT = { 'Pauzeren': 'red', 'Laten lopen': 'blue', 'Te vroeg': 'mute', 'Gestopt': 'mute' };
+const ORDER = ['Pauzeren', 'Laten lopen', 'Te vroeg', 'Gestopt'];
+// Zelfde bedragen als THR: [eerste winkelmandje, eerste aankoop]; EU in euro.
+const TOETS = { nieuw: [250, 600], bezoekers: [250, 475], ties: [500, 700] };
 const veel = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 const MAANDEN = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const dag = (iso) => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return { d, m: MAANDEN[m - 1], y }; };
@@ -173,7 +175,8 @@ const roasTxt = (v) => v == null ? '–' : v.toFixed(2).replace('.', ',') + '×'
 const pct = (v) => v == null ? '–' : v.toFixed(1).replace('.', ',') + '%';
 
 function reden(c, m) {
-  const L = c.lt, [A, B, C] = c.thr, r = roasTxt(L.roas), be = roasTxt(c.be);
+  const L = c.lt, [A, B] = c.thr, r = roasTxt(L.roas), be = roasTxt(c.be);
+  const dekt = L.roas != null && c.be != null && L.roas >= c.be;
   const zelfde = Math.abs(L.spend - c.spend) < Math.max(1, L.spend * 0.02);
   const nog = c.active ? 'nog ' : '';
   const mand = (n) => (n ? `${veel(n, 'winkelmandje', 'winkelmandjes')}, ${nog}geen aankoop` : (c.active ? 'Nog geen winkelmandje' : 'Geen winkelmandje'));
@@ -182,22 +185,17 @@ function reden(c, m) {
     ? (c.pur ? `${m.format(c.spend / c.pur)} per aankoop.` : `${mand(c.atc)}.`)
     : `Sinds de start ${m.format(L.spend)} uitgegeven: ${L.pur ? `${veel(L.pur, 'aankoop', 'aankopen')}, ROAS ${r}` : mand(L.atc)}.`;
   const actief = {
-    vroeg: `Eerste toets bij ${m.format(A)}.`,
-    aandacht: `Te weinig aandacht na ${m.format(A)}.`,
-    interesse: `Pauzeren als er bij ${m.format(B)} nog geen aankoop is.`,
-    geenaankoop: `Geen aankoop na ${m.format(B)}.`,
-    verkoopt: `Een winnaar noemen we pas na ${m.format(C)}.`,
-    onderbe: `Nog niet kostendekkend (daarvoor is ROAS ${be} nodig). Geen extra budget; oordeel bij ${m.format(C)}.`,
-    winnaar: `Boven het doel, na meer dan ${m.format(C)}.`,
-    rendabel: `Kostendekkend, maar onder het doel (ROAS ${roasTxt(c.tgt)}).`,
-    verlies: `Niet kostendekkend na ${m.format(C)} (daarvoor is ROAS ${be} nodig).`,
+    vroeg: L.atc ? `Volgende toets bij ${m.format(B)}: een eerste aankoop.` : `Eerste toets bij ${m.format(A)}: minstens één winkelmandje.`,
+    geenmandje: `Na ${m.format(A)} hoort er minstens één winkelmandje te zijn.`,
+    nogniet: `Pauzeren als er bij ${m.format(B)} nog geen aankoop is.`,
+    geenaankoop: `De grens voor een eerste aankoop is ${m.format(B)}.`,
+    verkoopt: dekt ? `Kostendekkend (vanaf ROAS ${be}).` : `Nog niet kostendekkend (daarvoor is ROAS ${be} nodig).`,
   };
   const gestopt = {
     vroeg: `Gestopt voor de eerste toets bij ${m.format(A)}.`,
-    aandacht: 'Stoppen past bij de drempels.', geenaankoop: 'Stoppen past bij de drempels.', verlies: 'Stoppen past bij de drempels.',
-    interesse: `Gestopt voor de grens van ${m.format(B)}.`,
-    verkoopt: 'Verkocht kostendekkend.', rendabel: 'Verkocht kostendekkend.', winnaar: 'Verkocht boven het doel.',
-    onderbe: `Verkocht, maar niet kostendekkend (daarvoor is ROAS ${be} nodig).`,
+    nogniet: `Gestopt voor de grens van ${m.format(B)}.`,
+    geenmandje: 'Stoppen past bij de toetsen.', geenaankoop: 'Stoppen past bij de toetsen.',
+    verkoopt: dekt ? 'Verkocht kostendekkend.' : `Verkocht, maar niet kostendekkend (daarvoor is ROAS ${be} nodig).`,
   };
   return `${kop} ${(c.active ? actief : gestopt)[c.why] || ''}`.trim();
 }
@@ -221,13 +219,11 @@ function render() {
   const items = A.items.filter((c) => (fAct !== '1' || c.active) && (!fSeg || (fSeg === 'Ties' ? c.seg !== 'Women' : c.seg === 'Women')));
   const tel = {}; items.forEach((c) => { const a = actOf(c); tel[a] = (tel[a] || 0) + 1; });
   const woord = { 'Pauzeren': 'pauzeren', 'Laten lopen': 'laten lopen', 'Te vroeg': 'nog te vroeg', 'Gestopt': 'gestopt' };
-  const delen = ORDER.filter((a) => tel[a]).map((a) => woord[a] ? `${tel[a]} ${woord[a]}`
-    : a === 'Twijfel' ? veel(tel[a], 'twijfelgeval', 'twijfelgevallen') : veel(tel[a], 'winnaar', 'winnaars'));
+  const delen = ORDER.filter((a) => tel[a]).map((a) => `${tel[a]} ${woord[a]}`);
   $('count').textContent = items.length ? `${veel(items.length, fAct === '1' ? 'actieve creative' : 'creative', fAct === '1' ? 'actieve creatives' : 'creatives')}: ${delen.join(', ')}.` : '';
-  const W = (items.find((c) => c.seg === 'Women') || A.items.find((c) => c.seg === 'Women') || { thr: [400, 1700, 5500] }).thr;
-  const T = (A.items.find((c) => c.seg !== 'Women') || { thr: [600, 2500, 8000] }).thr;
-  $('rule').textContent = `Het advies volgt drie drempels, over de uitgaven sinds de start. Pauzeren na ${money.format(W[0])} bij weinig aandacht, of na ${money.format(W[1])} zonder aankoop. Een winnaar pas na ${money.format(W[2])}. Voor Ties: ${money.format(T[0])}, ${money.format(T[1])} en ${money.format(T[2])}. Kostendekkend betekent: boven een berekende ROAS per aanbod, nog niet getoetst aan de werkelijke marges.`
-    + (acct === 'EU' ? ' Voor Europa gelden voorlopig dezelfde bedragen als in de VS, in euro.' : '');
+  const [w1, w2] = TOETS.nieuw, [, b2] = TOETS.bezoekers, [t1, t2] = TOETS.ties;
+  $('rule').textContent = `Het advies volgt twee toetsen over de uitgaven sinds de start, gebaseerd op twee jaar cijfers. Pauzeren als er na ${money.format(w1)} nog geen winkelmandje is (Ties: ${money.format(t1)}). Pauzeren als er na de gemiddelde kosten van één aankoop nog geen aankoop is: ${money.format(w2)} voor nieuwe klanten, ${money.format(b2)} voor bestaande bezoekers, ${money.format(t2)} voor Ties. Met een aankoop laten lopen: in de VS voorspelde de ROAS van de eerste $600 tot $2.500 niet hoe een creative daarna presteerde. Kostendekkend betekent: boven een berekende ROAS per aanbod, nog niet getoetst aan de werkelijke marges.`
+    + (acct === 'EU' ? ' Voor Europa gelden dezelfde bedragen in euro: een aankoop kostte daar in twee jaar gemiddeld €589. Voor Ties in Europa zijn er te weinig aankopen voor een eigen toets.' : '');
   $('empty').hidden = items.length > 0;
   if (!items.length) $('emptyText').textContent = `Geen ${fAct === '1' ? 'actieve ' : ''}${fSeg ? fSeg + '-' : ''}creatives in ${acct === 'USA' ? 'de VS' : 'Europa'} in deze periode.`;
   $('reset').hidden = fAct !== '1' && !fSeg;
