@@ -27,11 +27,13 @@ h1{font-size:clamp(28px,5vw,42px)}
 .fig{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:14px 16px}
 .fig b{display:block;font:600 clamp(22px,4vw,30px)/1.15 "Source Serif 4",Georgia,serif}
 .fig span{font-size:13px;color:var(--mute)}
-.note{background:var(--panel);border-radius:14px;padding:16px 18px;margin:18px 0;white-space:pre-line}
+.note{background:var(--panel);border-radius:14px;padding:16px 18px;margin:18px 0}
+.note p{margin:0 0 8px}.note p:last-child{margin:0}
 .note h2{font-size:20px;margin-bottom:6px}
 .note>div{max-width:72ch}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 8px}
-.legend{font-size:13px;color:var(--mute);margin:6px 0 16px;max-width:90ch}
+.legend{font-size:14px;margin:6px 0 16px;max-width:72ch}
+.legend p{margin:0 0 4px}.legend .mute{font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:start}
 .card{background:var(--card);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
 .card>button{all:unset;display:block;width:100%;cursor:pointer;box-sizing:border-box}
@@ -51,10 +53,12 @@ h1{font-size:clamp(28px,5vw,42px)}
 .nums>span{flex:1 1 0;min-width:fit-content}
 .nums b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nums .lbl{display:block;font-size:12px;color:var(--mute)}
+.why{display:block;font-size:14px;line-height:1.45;margin-top:8px}
 .st{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid currentColor}
 .v-good{color:var(--good)}.v-blue{color:var(--blue)}.v-warn{color:var(--warn)}.v-red{color:var(--red)}.v-mute{color:var(--mute)}
 .more{border-top:1px solid var(--rule);padding:12px 14px 14px;font-size:14px;background:var(--panel)}
 .more p{margin:0 0 10px;white-space:pre-line}
+.more .cap{margin:0 0 4px;font-size:13px;color:var(--mute)}
 .more dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0}
 .more dt{color:var(--mute)}.more dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .chev{float:right;color:var(--mute);font-size:12px;margin-top:6px;transition:transform .2s ease}
@@ -109,7 +113,7 @@ input[type=password]{font:16px Inter,sans-serif;color:var(--ink);background:var(
     <div class="seg" role="group" aria-label="Status" id="fAct"><button data-v="1" aria-pressed="true">Nu actief</button><button data-v="0" aria-pressed="false">Alle creatives</button></div>
     <div class="seg" role="group" aria-label="Categorie" id="fSeg"><button data-v="Women" aria-pressed="false">Women</button><button data-v="Ties" aria-pressed="false">Ties</button><button data-v="" aria-pressed="true">Beide</button></div>
   </div>
-  <div class="legend">Winnaar en Rendabel verdienen hun kosten terug. Veelbelovend: goede signalen, nog niet rendabel. Nog te vroeg: te weinig uitgegeven om te beoordelen. Open een creative voor details en advies.</div>
+  <div class="legend" id="legend" aria-live="polite"><p id="count"></p><p class="mute" id="rule"></p></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden><p id="emptyText"></p><button class="link" id="reset" type="button">Alle creatives tonen</button></div>
   <footer><span>Cijfers uit Meta Ads.</span><button class="link" id="out" type="button">Uitloggen</button></footer>
@@ -127,12 +131,10 @@ const lsGet = () => { try { return localStorage.getItem(LS); } catch { return nu
 const lsSet = (v) => { try { localStorage.setItem(LS, v); } catch {} };
 const lsDel = () => { try { localStorage.removeItem(LS); } catch {} };
 
-const STATUS = {
-  'Winnaar': ['Winnaar', 'good'], 'Rendabel': ['Rendabel', 'good'],
-  'Belofte: variatie testen': ['Veelbelovend', 'blue'], 'Te weinig data': ['Nog te vroeg', 'mute'],
-  'Klikt, maar koopt niet': ['Klikt, verkoopt niet', 'warn'], 'Stopt de scroll niet': ['Weinig aandacht', 'warn'],
-  'Verlieslatend': ['Verlieslatend', 'red'], 'Stop: geen interesse': ['Weinig interesse', 'red'],
-};
+// Advies volgens de drie drempels (scripts/build_snapshot.py, met uitgaven sinds de start)
+const ACT = { 'Pauzeren': 'red', 'Twijfel': 'warn', 'Laten lopen': 'blue', 'Winnaar': 'good', 'Te vroeg': 'mute', 'Gestopt': 'mute' };
+const ORDER = ['Pauzeren', 'Twijfel', 'Laten lopen', 'Winnaar', 'Te vroeg', 'Gestopt'];
+const veel = (n, een, meer) => `${n} ${n === 1 ? een : meer}`;
 const MAANDEN = ['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const dag = (iso) => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return { d, m: MAANDEN[m - 1], y }; };
 function periode(a, b) {
@@ -163,26 +165,74 @@ async function loadData(privJwk) {
 }
 
 let DATA, acct = 'USA', fAct = '1', fSeg = '';
-const nf = (cur, dec) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: dec });
+const nf = (cur, dec) => {
+  const f = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: dec });
+  return { format: (v) => f.format(v).replace(/^([$€])\s/, '$1') }; // $1.234 zoals in de adviesteksten
+};
 const roasTxt = (v) => v == null ? '–' : v.toFixed(2).replace('.', ',') + '×';
 const pct = (v) => v == null ? '–' : v.toFixed(1).replace('.', ',') + '%';
+
+function reden(c, m) {
+  const L = c.lt, [A, B, C] = c.thr, r = roasTxt(L.roas), be = roasTxt(c.be);
+  const zelfde = Math.abs(L.spend - c.spend) < Math.max(1, L.spend * 0.02);
+  const nog = c.active ? 'nog ' : '';
+  const mand = (n) => (n ? `${veel(n, 'winkelmandje', 'winkelmandjes')}, ${nog}geen aankoop` : (c.active ? 'Nog geen winkelmandje' : 'Geen winkelmandje'));
+  // Zelfde bedrag als in de periode: de kaart toont het al, dus alleen wat erbij komt.
+  const kop = zelfde
+    ? (c.pur ? `${m.format(c.spend / c.pur)} per aankoop.` : `${mand(c.atc)}.`)
+    : `Sinds de start ${m.format(L.spend)} uitgegeven: ${L.pur ? `${veel(L.pur, 'aankoop', 'aankopen')}, ROAS ${r}` : mand(L.atc)}.`;
+  const actief = {
+    vroeg: `Eerste toets bij ${m.format(A)}.`,
+    aandacht: `Te weinig aandacht na ${m.format(A)}.`,
+    interesse: `Pauzeren als er bij ${m.format(B)} nog geen aankoop is.`,
+    geenaankoop: `Geen aankoop na ${m.format(B)}.`,
+    verkoopt: `Een winnaar noemen we pas na ${m.format(C)}.`,
+    onderbe: `Nog niet kostendekkend (daarvoor is ROAS ${be} nodig). Geen extra budget; oordeel bij ${m.format(C)}.`,
+    winnaar: `Boven het doel, na meer dan ${m.format(C)}.`,
+    rendabel: `Kostendekkend, maar onder het doel (ROAS ${roasTxt(c.tgt)}).`,
+    verlies: `Niet kostendekkend na ${m.format(C)} (daarvoor is ROAS ${be} nodig).`,
+  };
+  const gestopt = {
+    vroeg: `Gestopt voor de eerste toets bij ${m.format(A)}.`,
+    aandacht: 'Stoppen past bij de drempels.', geenaankoop: 'Stoppen past bij de drempels.', verlies: 'Stoppen past bij de drempels.',
+    interesse: `Gestopt voor de grens van ${m.format(B)}.`,
+    verkoopt: 'Verkocht kostendekkend.', rendabel: 'Verkocht kostendekkend.', winnaar: 'Verkocht boven het doel.',
+    onderbe: `Verkocht, maar niet kostendekkend (daarvoor is ROAS ${be} nodig).`,
+  };
+  return `${kop} ${(c.active ? actief : gestopt)[c.why] || ''}`.trim();
+}
+const actOf = (c) => (c.active ? c.act : 'Gestopt');
 
 function render() {
   const A = DATA[acct], cur = A.cur, money = nf(cur, 0), money2 = nf(cur, 2);
   $('period').textContent = 'Creatives, ' + periode(A.since, A.until);
-  const u = dag(A.updated); $('upd').textContent = `Laatst bijgewerkt: ${u.d} ${u.m} ${u.y}`;
+  const ams = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date(A.updated));
+  const u = dag(ams);
+  $('upd').textContent = `Bijgewerkt op ${u.d} ${u.m} ${u.y}.` + (ams === A.until ? ' Deze dag is nog niet compleet; late aankopen kunnen nog bijkomen.' : '');
   const t = A.totals, unit = cur === 'USD' ? 'dollar' : 'euro';
   $('figs').innerHTML = [
     ['Uitgegeven', money.format(t.spend)], ['Aankopen', t.pur],
-    ['Opbrengst', money.format(t.rev)], ['ROAS', roasTxt(t.roas)],
-  ].map(([l, v], i) => `<div class="fig"><b>${esc(v)}</b><span>${l}${i === 3 ? `, opbrengst per uitgegeven ${unit}` : ''}</span></div>`).join('');
-  $('note').hidden = !A.summary; $('noteText').textContent = A.summary || '';
+    ['Omzet', money.format(t.rev)], ['ROAS', roasTxt(t.roas)],
+  ].map(([l, v], i) => `<div class="fig"><b>${esc(v)}</b><span>${l}${i === 3 ? `, omzet per uitgegeven ${unit}` : ''}</span></div>`).join('');
+  $('note').hidden = !A.summary;
+  // Eén alinea per regel; een kort label vooraan ("Ties:") vet, zodat je de alinea's kunt scannen.
+  $('noteText').innerHTML = (A.summary || '').split('\n').filter(Boolean)
+    .map((l) => `<p>${esc(l).replace(/^([A-Za-zÀ-ÿ ]{2,12}):/, '<b>$1:</b>')}</p>`).join('');
   const items = A.items.filter((c) => (fAct !== '1' || c.active) && (!fSeg || (fSeg === 'Ties' ? c.seg !== 'Women' : c.seg === 'Women')));
+  const tel = {}; items.forEach((c) => { const a = actOf(c); tel[a] = (tel[a] || 0) + 1; });
+  const woord = { 'Pauzeren': 'pauzeren', 'Laten lopen': 'laten lopen', 'Te vroeg': 'nog te vroeg', 'Gestopt': 'gestopt' };
+  const delen = ORDER.filter((a) => tel[a]).map((a) => woord[a] ? `${tel[a]} ${woord[a]}`
+    : a === 'Twijfel' ? veel(tel[a], 'twijfelgeval', 'twijfelgevallen') : veel(tel[a], 'winnaar', 'winnaars'));
+  $('count').textContent = items.length ? `${veel(items.length, fAct === '1' ? 'actieve creative' : 'creative', fAct === '1' ? 'actieve creatives' : 'creatives')}: ${delen.join(', ')}.` : '';
+  const W = (items.find((c) => c.seg === 'Women') || A.items.find((c) => c.seg === 'Women') || { thr: [400, 1700, 5500] }).thr;
+  const T = (A.items.find((c) => c.seg !== 'Women') || { thr: [600, 2500, 8000] }).thr;
+  $('rule').textContent = `Het advies volgt drie drempels, over de uitgaven sinds de start. Pauzeren na ${money.format(W[0])} bij weinig aandacht, of na ${money.format(W[1])} zonder aankoop. Een winnaar pas na ${money.format(W[2])}. Voor Ties: ${money.format(T[0])}, ${money.format(T[1])} en ${money.format(T[2])}. Kostendekkend betekent: boven een berekende ROAS per aanbod, nog niet getoetst aan de werkelijke marges.`
+    + (acct === 'EU' ? ' Voor Europa gelden voorlopig dezelfde bedragen als in de VS, in euro.' : '');
   $('empty').hidden = items.length > 0;
   if (!items.length) $('emptyText').textContent = `Geen ${fAct === '1' ? 'actieve ' : ''}${fSeg ? fSeg + '-' : ''}creatives in ${acct === 'USA' ? 'de VS' : 'Europa'} in deze periode.`;
   $('reset').hidden = fAct !== '1' && !fSeg;
   $('grid').innerHTML = items.map((c, i) => {
-    const [label, col] = STATUS[c.verdict] || [c.verdict, 'mute'];
+    const label = actOf(c), col = ACT[label] || 'mute';
     const hasImg = !!(c.thumb && /^https:\/\//.test(c.thumb.url));
     const th = hasImg
       ? `<img src="${esc(c.thumb.url)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fmt="${esc(c.fmt)}">${c.thumb.video ? '<span class="play" aria-hidden="true">▶</span>' : ''}`
@@ -191,14 +241,14 @@ function render() {
     return `<article class="card"><button type="button" aria-expanded="false" aria-controls="m${i}">
       <span class="th${hasImg ? (c.thumb.video ? ' vid' : '') : ' none'}">${th}</span>
       <span class="body"><span class="chev" aria-hidden="true">▾</span><span class="nm">${esc(c.name)}</span>
-      <span class="tags"><span class="tag${c.active ? ' on' : ''}">${c.active ? 'actief' : 'gestopt'}</span><span class="tag">${esc(c.seg === 'Women' ? 'Women' : 'Ties')}</span><span class="tag">${esc(c.offer)}</span></span>
+      <span class="tags"><span class="tag">${esc(c.seg === 'Women' ? 'Women' : 'Ties')}</span><span class="tag">${esc(c.offer)}</span></span>
       <span class="nums"><span><b>${money.format(c.spend)}</b><span class="lbl">uitgegeven</span></span><span><b>${c.pur}</b><span class="lbl">aankopen</span></span><span><b>${roasTxt(c.roas)}</b><span class="lbl">ROAS</span></span></span>
-      <span class="st v-${col}">${esc(label)}</span></span></button>
-      <div class="more" id="m${i}" hidden>${adv ? `<p>${esc(adv)}</p>` : ''}<dl>
+      <span class="st v-${col}">${esc(label)}</span><span class="why">${esc(reden(c, money))}</span></span></button>
+      <div class="more" id="m${i}" hidden>${adv ? `<p>${esc(adv)}</p>` : ''}<p class="cap">Cijfers ${esc(periode(A.since, A.until))}</p><dl>
       <dt>Klikratio (CTR)</dt><dd>${pct(c.ctr)}</dd>
-      <dt>Toevoegingen aan winkelmand</dt><dd>${c.atc}</dd>
+      <dt>Winkelmandjes</dt><dd>${c.atc}</dd>
       ${c.pur > 0 ? `<dt>Kosten per aankoop</dt><dd>${money2.format(c.spend / c.pur)}</dd>` : ''}
-      <dt>Opbrengst</dt><dd>${money.format(c.rev)}</dd></dl></div></article>`;
+      <dt>Omzet</dt><dd>${money.format(c.rev)}</dd></dl></div></article>`;
   }).join('');
 }
 const wire = () => {
